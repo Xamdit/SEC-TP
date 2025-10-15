@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../prisma/client"
+  binaryTargets = ["native", "darwin-arm64", "debian-openssl-1.1.x", "linux-arm64-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Product Master - Base product definition
+model ProductMaster {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String?
+  brand       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  variants ProductVariant[]
+  bundles  BundleItem[]
+
+  @@map("product_masters")
+}
+
+// Variant Options - Defines the type of variation (e.g., Color, Size)
+model VariantOption {
+  id        String   @id @default(cuid())
+  name      String   @unique // e.g., "Color", "Size", "Material"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  values VariantOptionValue[]
+
+  @@map("variant_options")
+}
+
+// Variant Option Values - Specific values for each option (e.g., Red, Blue for Color)
+model VariantOptionValue {
+  id              String   @id @default(cuid())
+  value           String   // e.g., "Red", "Large", "Cotton"
+  variantOptionId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relationships
+  variantOption VariantOption @relation(fields: [variantOptionId], references: [id], onDelete: Cascade)
+  variants      ProductVariantOptionValue[]
+
+  @@map("variant_option_values")
+}
+
+// Product Variant - Specific combination of a product with variant options
+model ProductVariant {
+  id              String  @id @default(cuid())
+  sku             String  @unique
+  productMasterId String
+  price           Decimal
+  stock           Int     @default(0)
+  isActive        Boolean @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relationships
+  productMaster ProductMaster @relation(fields: [productMasterId], references: [id], onDelete: Cascade)
+  variantOptions ProductVariantOptionValue[]
+  bundleItems    BundleItem[]
+
+  @@map("product_variants")
+}
+
+// Junction table for Product Variants and their option values
+model ProductVariantOptionValue {
+  id                    String @id @default(cuid())
+  productVariantId      String
+  variantOptionValueId  String
+
+  // Relationships
+  productVariant      ProductVariant     @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+  variantOptionValue  VariantOptionValue @relation(fields: [variantOptionValueId], references: [id], onDelete: Cascade)
+
+  @@unique([productVariantId, variantOptionValueId])
+  @@map("product_variant_option_values")
+}
+
+// Product Bundle - Collection of products/variants sold together
+model ProductBundle {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Decimal
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  items BundleItem[]
+
+  @@map("product_bundles")
+}
+
+// Bundle Item - Items included in a bundle (can be ProductMaster or ProductVariant)
+model BundleItem {
+  id              String  @id @default(cuid())
+  bundleId        String
+  quantity        Int     @default(1)
+  
+  // Optional references - either productMasterId OR productVariantId will be set
+  productMasterId   String?
+  productVariantId  String?
+
+  // Relationships
+  bundle          ProductBundle   @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  productMaster   ProductMaster?  @relation(fields: [productMasterId], references: [id], onDelete: Cascade)
+  productVariant  ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+
+  @@map("bundle_items")
+}

@@ -1,0 +1,31 @@
+{
+  "name": "product-variant-bundle-cypress-tests",
+  "version": "1.0.0",
+  "description": "Automated E2E tests for Product Variant and Bundle Management System",
+  "main": "index.js",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:headless": "cypress run --headless",
+    "test": "cypress run",
+    "test:run": "cypress run",
+    "test:open": "cypress open",
+    "test:gui": "yarn cypress open --config-file cypress.e2e.config.ts",
+    "install:cypress": "npm install cypress --save-dev",
+    "product-bundles": "npm run cy:run -- --spec \"cypress/e2e/product-bundles.cy.ts\""
+  },
+  "keywords": [
+    "cypress",
+    "e2e",
+    "testing",
+    "automation",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@cypress/grep": "^4.0.1",
+    "cypress": "^13.17.0",
+    "typescript": "^5.2.2"
+  }
+}

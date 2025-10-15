@@ -1,0 +1,32 @@
+{
+  "productMasters": [
+    {
+      "name": "Test T-Shirt",
+      "description": "A comfortable cotton t-shirt for testing",
+      "category": "Clothing",
+      "brand": "TestBrand"
+    },
+    {
+      "name": "Test Laptop",
+      "description": "High-performance laptop for testing",
+      "category": "Electronics",
+      "brand": "TechTest"
+    },
+    {
+      "name": "Test Shoes",
+      "description": "Comfortable running shoes",
+      "category": "Footwear",
+      "brand": "RunTest"
+    }
+  ],
+  "variantOptions": [
+    {
+      "name": "Color"
+    },
+    {
+      "name": "Size"
+    }
+  ],
+  "productVariants": [],
+  "productBundles": []
+}
